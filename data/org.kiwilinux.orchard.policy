@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <vendor>Kiwi Linux</vendor>
+  <vendor_url>https://kiwi-linux.github.io</vendor_url>
+  <action id="org.kiwilinux.orchard.helper">
+    <description>Install, remove and update software</description>
+    <message>Authentication is required to change the software on this computer</message>
+    <icon_name>kiwi-orchard</icon_name>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/kiwi-orchard/orchard-helper</annotate>
+  </action>
+</policyconfig>

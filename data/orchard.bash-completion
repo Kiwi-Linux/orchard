@@ -1,0 +1,12 @@
+# bash completion for orchard
+_orchard() {
+    local cur=${COMP_WORDS[COMP_CWORD]} cmd=${COMP_WORDS[1]}
+    if [ "$COMP_CWORD" -eq 1 ]; then
+        COMPREPLY=($(compgen -W "search install remove update upgrade list info gui" -- "$cur"))
+    elif [ "$cmd" = install ] || [ "$cmd" = info ]; then
+        COMPREPLY=($(compgen -W "--apt --flatpak $(apt-cache pkgnames "$cur" 2>/dev/null | head -50)" -- "$cur"))
+    elif [ "$cmd" = remove ]; then
+        COMPREPLY=($(compgen -W "$(dpkg-query -W -f='${Package}\n' "$cur*" 2>/dev/null | head -50)" -- "$cur"))
+    fi
+}
+complete -F _orchard orchard

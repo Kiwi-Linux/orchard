@@ -1,0 +1,9 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: kiwi-install-core
+Source: https://github.com/Kiwi-Linux/kiwi-linux
+
+Files: *
+Copyright: 2026 Kiwi Linux Team
+License: GPL-3.0-or-later
+ On Debian systems, see /usr/share/common-licenses/GPL-3 or
+ https://www.gnu.org/licenses/gpl-3.0.html

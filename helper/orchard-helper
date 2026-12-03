@@ -1,0 +1,162 @@
+#!/usr/bin/python3
+"""orchard-helper: the root half of Kiwi Orchard. Runs apt for the user via pkexec.
+
+  orchard-helper [--json] refresh
+  orchard-helper [--json] install PKG...
+  orchard-helper [--json] remove PKG...
+  orchard-helper [--json] upgrade            (apt full-upgrade, refuses to remove core packages)
+  orchard-helper [--json] autoremove
+
+--json prints one JSON object per line: {"type": "progress", "percent": 42.0, "text": "..."},
+{"type": "log", "message": "..."}, {"type": "error", "message": "..."}, {"type": "done"}.
+"""
+import json
+import os
+import re
+import selectors
+import subprocess
+import sys
+
+PKG_RE = re.compile(r"^[a-z0-9][a-z0-9+.\-]*(:[a-z0-9]+)?(=[A-Za-z0-9.+~:\-]+)?$")
+# Never let an upgrade or install take these away without the user doing it by hand.
+PROTECTED = {"kiwi-base", "plasma-desktop", "plasma-workspace", "sddm", "systemd", "systemd-sysv",
+             "apt", "dpkg", "libc6", "network-manager", "sudo", "linux-image-cachyos-bore"}
+JSON = False
+
+
+def emit(kind, **kw):
+    if JSON:
+        print(json.dumps({"type": kind, **kw}), flush=True)
+    elif kind == "error":
+        print("error: " + kw["message"], file=sys.stderr, flush=True)
+    elif kind == "log":
+        print(kw["message"], flush=True)
+
+
+def apt(args, total_from=0.0, total_to=100.0):
+    """Run apt-get with machine-readable progress on fd 3."""
+    env = dict(os.environ, DEBIAN_FRONTEND="noninteractive", APT_LISTCHANGES_FRONTEND="none")
+    rfd, wfd = os.pipe()
+    cmd = ["apt-get", "-y", "-q", "-o", f"APT::Status-Fd={wfd}",
+           "-o", "Dpkg::Options::=--force-confdef", "-o", "Dpkg::Options::=--force-confold"] + args
+    p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env, pass_fds=(wfd,))
+    os.close(wfd)
+    sel = selectors.DefaultSelector()
+    status = os.fdopen(rfd, "rb", buffering=0)
+    sel.register(p.stdout, selectors.EVENT_READ, "out")
+    sel.register(status, selectors.EVENT_READ, "status")
+    bufs = {"out": b"", "status": b""}
+    open_streams = 2
+    tail = []
+    while open_streams:
+        for key, _ in sel.select():
+            chunk = os.read(key.fileobj.fileno(), 4096)
+            if not chunk:
+                sel.unregister(key.fileobj)
+                open_streams -= 1
+                continue
+            bufs[key.data] += chunk
+            while b"\n" in bufs[key.data]:
+                line, bufs[key.data] = bufs[key.data].split(b"\n", 1)
+                text = line.decode(errors="replace").rstrip()
+                if key.data == "out":
+                    tail = (tail + [text])[-15:]
+                    if JSON:
+                        emit("log", message=text)
+                    else:
+                        print(text, flush=True)
+                else:
+                    # dlstatus:pkg:percent:desc / pmstatus:pkg:percent:desc
+                    f = text.split(":", 3)
+                    if len(f) == 4 and f[0] in ("dlstatus", "pmstatus"):
+                        try:
+                            pct = float(f[2])
+                        except ValueError:
+                            continue
+                        # downloading is the first 30% of the work
+                        pct = pct * 0.3 if f[0] == "dlstatus" else 30 + pct * 0.7
+                        emit("progress", percent=round(total_from + (total_to - total_from) * pct / 100, 1),
+                             text=f[3])
+    status.close()
+    rc = p.wait()
+    return rc, tail
+
+
+def removals(args):
+    """Packages an apt-get action would remove (simulation)."""
+    r = subprocess.run(["apt-get", "-s"] + args, capture_output=True, text=True,
+                       env=dict(os.environ, LC_ALL="C"))
+    return [line.split()[1] for line in r.stdout.splitlines() if line.startswith("Remv ")]
+
+
+def fail(msg, tail=None):
+    if tail:
+        emit("log", message="\n".join(tail))
+    emit("error", message=msg)
+    return 1
+
+
+def main(argv):
+    global JSON
+    if argv and argv[0] == "--json":
+        JSON = True
+        argv = argv[1:]
+    if os.geteuid() != 0:
+        print("orchard-helper must run as root (pkexec)", file=sys.stderr)
+        return 1
+    if not argv:
+        print(__doc__)
+        return 2
+    cmd, pkgs = argv[0], argv[1:]
+    for p in pkgs:
+        if not PKG_RE.match(p):
+            return fail(f"not a package name: {p}")
+
+    if cmd == "refresh":
+        emit("progress", percent=0, text="Checking for new software")
+        rc, tail = apt(["update"])
+        if rc:
+            return fail("could not refresh the package lists", tail)
+    elif cmd == "install":
+        if not pkgs:
+            return fail("nothing to install")
+        gone = removals(["install"] + pkgs)
+        if gone:
+            return fail("installing this would remove: " + ", ".join(gone)
+                        + ". Use apt in a terminal if you really want that.")
+        rc, tail = apt(["install", "--no-remove"] + pkgs)
+        if rc:
+            return fail("installation failed", tail)
+    elif cmd == "remove":
+        if not pkgs:
+            return fail("nothing to remove")
+        bad = sorted(PROTECTED.intersection(removals(["remove"] + pkgs)))
+        if bad:
+            return fail("this would remove core parts of the system (" + ", ".join(bad) + ")")
+        rc, tail = apt(["remove"] + pkgs)
+        if rc:
+            return fail("removal failed", tail)
+    elif cmd == "upgrade":
+        bad = sorted(PROTECTED.intersection(removals(["full-upgrade"])))
+        if bad:
+            return fail("the upgrade wants to remove core packages (" + ", ".join(bad)
+                        + "). This usually means a transition is in progress; try again in a day or two.")
+        rc, tail = apt(["full-upgrade"])
+        if rc:
+            return fail("upgrade failed", tail)
+    elif cmd == "autoremove":
+        bad = sorted(PROTECTED.intersection(removals(["autoremove"])))
+        if bad:
+            return fail("autoremove would remove core packages (" + ", ".join(bad) + ")")
+        rc, tail = apt(["autoremove"])
+        if rc:
+            return fail("autoremove failed", tail)
+    else:
+        return fail(f"unknown command {cmd}")
+    emit("progress", percent=100, text="Done")
+    emit("done")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

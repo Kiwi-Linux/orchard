@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Kiwi Orchard
+GenericName=Software
+Comment=Install apps from Debian and Flathub, and keep them up to date
+Exec=kiwi-orchard %U
+Icon=kiwi-orchard
+Terminal=false
+Categories=System;PackageManager;Qt;KDE;
+Keywords=software;apps;install;store;update;flatpak;flathub;apt;debian;
+MimeType=x-scheme-handler/appstream;
