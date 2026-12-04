@@ -16,6 +16,7 @@ import json
 import os
 import re
 import selectors
+import shutil
 import subprocess
 import sys
 
@@ -103,8 +104,9 @@ def snapper_list():
 def sync_systemd_boot():
     """systemd-boot keeps kernels on the EFI partition, which snapshots don't cover:
     after an undo, drop boot entries whose modules are gone and add missing ones."""
-    if subprocess.run(["bootctl", "is-installed"], capture_output=True).returncode != 0:
-        return
+    if not shutil.which("bootctl") or subprocess.run(["bootctl", "is-installed"],
+                                                      capture_output=True).returncode != 0:
+        return                           # GRUB system: kernels live in /boot, which the undo restored
     have = {os.path.basename(d) for d in glob.glob("/usr/lib/modules/*") if os.path.isdir(d + "/kernel")}
     entries = set()
     for esp in ("/boot/efi", "/efi", "/boot"):
@@ -128,6 +130,8 @@ def undo(pre, post):
     apt_posts = [s for s in snaps if s.get("type") == "post" and (s.get("description") or "").strip() == "apt"]
     if not apt_posts or int(apt_posts[-1]["number"]) != post or int(apt_posts[-1].get("pre-number", -1)) != pre:
         return fail("only the most recent update can be undone")
+    if any((s.get("description") or "") == f"before undoing update {pre}..{post}" for s in snaps):
+        return fail("this update was already undone")
     emit("progress", percent=5, text="Taking a snapshot of the current state")
     r = subprocess.run(["snapper", "-c", "root", "create", "--type", "single", "--cleanup-algorithm", "number",
                         "--print-number", "--description", f"before undoing update {pre}..{post}"],

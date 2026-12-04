@@ -192,7 +192,8 @@ def cmd_upgrade(a, cat):
 def cmd_undo(a, cat):
     last = safety.last_change()
     if not last:
-        print("No update to undo: there is no apt snapshot pair (is the system on Btrfs with snapper?).")
+        print("Nothing to undo: the last update was already undone, or this system has no apt snapshots\n"
+              "(snapshots need a Btrfs system with snapper).")
         return 1
     pkgs = safety.recorded_update(safety.snapshot_epoch(last["date"]))
     print(f"Last software change: {last['date'][:16]} (snapshots {last['pre']} → {last['post']})")

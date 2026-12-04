@@ -151,7 +151,10 @@ def last_change():
     snaps = data.get("root", []) if isinstance(data, dict) else []
     for s in reversed(snaps):
         if s.get("type") == "post" and (s.get("description") or "").strip() == "apt":
-            return {"pre": int(s.get("pre-number")), "post": int(s.get("number")), "date": s.get("date", "")}
+            pre, post = int(s.get("pre-number")), int(s.get("number"))
+            if any((x.get("description") or "") == f"before undoing update {pre}..{post}" for x in snaps):
+                return None              # already undone (orchard-helper leaves this marker)
+            return {"pre": pre, "post": post, "date": s.get("date", "")}
     return None
 
 
