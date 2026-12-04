@@ -10,7 +10,7 @@ from PySide6.QtGui import QColor, QGuiApplication, QIcon, QPixmap
 from PySide6.QtQml import QQmlApplicationEngine
 from PySide6.QtQuick import QQuickImageProvider
 
-from . import ops
+from . import ops, safety
 from .catalog import CATEGORIES, SOURCE_NAMES, Catalog
 from .cli import CONFIG, prefer
 
@@ -58,6 +58,9 @@ class Backend(QObject):
     message = Signal(str)
     _catalogReady = Signal()
     _updatesReady = Signal("QVariantList", "QVariantList")
+    safetyChanged = Signal()
+    _bugsReady = Signal("QVariantList", str)
+    _lastReady = Signal("QVariantMap")
 
     def __init__(self):
         super().__init__()
@@ -73,8 +76,13 @@ class Backend(QObject):
         self._updates_apt = []
         self._updates_fp = []
         self._checking = False
+        self._bugs = []
+        self._bug_state = ""            # "", "checking", "done", "error"
+        self._last = {}
         self._catalogReady.connect(self._on_catalog)
         self._updatesReady.connect(self._on_updates)
+        self._bugsReady.connect(self._on_bugs)
+        self._lastReady.connect(self._on_last)
 
     # --- loading --------------------------------------------------------------
     @Slot()
@@ -177,8 +185,8 @@ class Backend(QObject):
     def working(self):
         return self._current is not None
 
-    def _enqueue(self, key, title, cmd, kind):
-        self._queue.append({"key": key, "title": title, "cmd": cmd, "kind": kind})
+    def _enqueue(self, key, title, cmd, kind, ok_msg=""):
+        self._queue.append({"key": key, "title": title, "cmd": cmd, "kind": kind, "ok_msg": ok_msg})
         self.queueChanged.emit()
         self.appsChanged.emit()
         if self._current is None:
@@ -205,6 +213,7 @@ class Backend(QObject):
     @Slot()
     def upgradeAll(self):
         if self._updates_apt:
+            safety.record_update([p for p, _, _ in self._updates_apt])
             self._enqueue("", "Updating Debian packages", ops.apt_cmd("upgrade"), "apt")
         if self._updates_fp:
             self._enqueue("", "Updating Flatpak apps", ops.flatpak_cmd("upgrade"), "flatpak")
@@ -219,6 +228,7 @@ class Backend(QObject):
             self.appsChanged.emit()
             if not self._checking:
                 self.checkUpdates(False)
+            self.refreshLastChange()
             return
         t = self._current = self._queue.popleft()
         self._progress = -1.0
@@ -255,6 +265,8 @@ class Backend(QObject):
             if code in (126, 127) and not self._error:
                 self._error = "permission was not granted"
             self.message.emit(f"{t['title']} failed: {self._error or 'exit code ' + str(code)}")
+        elif t.get("ok_msg"):
+            self.message.emit(t["ok_msg"])
         self._proc.deleteLater()
         self._proc = None
         self._next()
@@ -294,6 +306,71 @@ class Backend(QObject):
         self._updates_apt, self._updates_fp = apt, fp
         self._checking = False
         self.updatesChanged.emit()
+        self._check_bugs()
+
+    # --- update safety --------------------------------------------------------------
+    def _check_bugs(self):
+        """On Testing/Sid, look up release-critical bugs in the pending Debian updates."""
+        updates = [tuple(x) for x in self._updates_apt]
+        if not updates:
+            self._bugs, self._bug_state = [], ""
+            self.safetyChanged.emit()
+            return
+        self._bug_state = "checking"
+        self.safetyChanged.emit()
+
+        def work():
+            if not safety.wants_bug_check():
+                self._bugsReady.emit([], "")
+                return
+            try:
+                self._bugsReady.emit(safety.rc_bugs(updates), "done")
+            except Exception:
+                self._bugsReady.emit([], "error")
+        threading.Thread(target=work, daemon=True).start()
+
+    def _on_bugs(self, bugs, state):
+        self._bugs, self._bug_state = bugs, state
+        self.safetyChanged.emit()
+
+    @Property("QVariantList", notify=safetyChanged)
+    def rcBugs(self):
+        return self._bugs
+
+    @Property(str, notify=safetyChanged)
+    def bugCheck(self):
+        return self._bug_state
+
+    @Slot()
+    def refreshLastChange(self):
+        def work():
+            last = safety.last_change() or {}
+            if last:
+                last["packages"] = safety.recorded_update(safety.snapshot_epoch(last["date"]))
+            self._lastReady.emit(last)
+        threading.Thread(target=work, daemon=True).start()
+
+    def _on_last(self, last):
+        self._last = last
+        self.safetyChanged.emit()
+
+    @Property("QVariantMap", notify=safetyChanged)
+    def lastChange(self):
+        """The newest apt snapshot pair: {pre, post, date, packages} or {}."""
+        return self._last
+
+    @Slot()
+    def undoLastUpdate(self):
+        if not self._last:
+            return
+        self._enqueue("", "Undoing the last update",
+                      ops.apt_cmd("undo", [str(self._last["pre"]), str(self._last["post"])]), "apt",
+                      ok_msg="The last update was undone. Restart your computer to finish.")
+
+    @Slot(str)
+    def openUrl(self, url):
+        from PySide6.QtGui import QDesktopServices
+        QDesktopServices.openUrl(QUrl(url))
 
 
 def main():
@@ -324,6 +401,7 @@ def main():
     if not engine.rootObjects():
         return 1
     backend.load()
+    backend.refreshLastChange()
     return app.exec()
 
 

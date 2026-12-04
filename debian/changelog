@@ -1,3 +1,10 @@
+kiwi-orchard (0.2.0) unstable; urgency=medium
+
+  * Undo the last update (snapper undochange), in the Updates page and as `orchard undo`.
+  * On Testing and Sid, warn about release-critical bugs in pending updates.
+
+ -- Kiwi Linux Team <team@kiwi-linux.github.io>  Fri, 04 Dec 2026 11:09:13 +0200
+
 kiwi-orchard (0.1.0) unstable; urgency=medium
 
   * Initial release.

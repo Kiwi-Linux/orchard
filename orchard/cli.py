@@ -5,7 +5,9 @@
                                  a Debian package, apt:PKG or flatpak:APP.ID
   orchard remove NAME...         remove apps
   orchard update                 refresh package lists and show available updates
-  orchard upgrade                install all updates (Debian and Flatpak)
+  orchard upgrade                install all updates (Debian and Flatpak); on Testing
+                                 and Sid, warns about serious bugs in them first
+  orchard undo                   undo the last Debian package update (Btrfs snapshots)
   orchard list                   installed apps
   orchard info NAME              details about an app
   orchard gui                    open the Orchard window
@@ -16,7 +18,7 @@ import subprocess
 import sys
 import textwrap
 
-from . import ops
+from . import ops, safety
 from .catalog import SOURCE_NAMES, Catalog, apt_search
 
 BOLD = "\033[1m" if sys.stdout.isatty() else ""
@@ -144,13 +146,66 @@ def cmd_update(a, cat):
     return rc
 
 
+def warn_bugs(debs):
+    """Print release-critical bugs in pending updates (Testing/Sid). Returns how many."""
+    if not debs or not safety.wants_bug_check():
+        return 0
+    print(f"{DIM}Checking Debian's bug tracker for serious bugs in {len(debs)} updates…{RESET}", flush=True)
+    try:
+        bugs = safety.rc_bugs(debs)
+    except Exception as e:
+        print(f"{DIM}Could not check: {e}{RESET}")
+        return 0
+    if bugs:
+        print(f"\n{BOLD}{len(bugs)} serious bugs are reported against these updates:{RESET}")
+        for b in bugs[:20]:
+            print(f"  {b['package']} {DIM}{b['version']}{RESET}  #{b['bug']} ({b['severity']}) {b['title']}")
+            print(f"    {DIM}{b['url']}{RESET}")
+        if len(bugs) > 20:
+            print(f"  … and {len(bugs) - 20} more")
+    return len(bugs)
+
+
+def ask(question):
+    if not sys.stdin.isatty():
+        return True
+    try:
+        return input(f"{question} [y/N] ").strip().lower() in ("y", "yes")
+    except EOFError:
+        return False
+
+
 def cmd_upgrade(a, cat):
     rc = 0
     if not a.flatpak:
+        debs = ops.apt_upgradable()
+        if warn_bugs(debs) and not a.yes and not ask("\nUpdate anyway? You can undo it with 'orchard undo'."):
+            return 1
+        if debs:
+            safety.record_update([p for p, _, _ in debs])
         rc |= run(ops.apt_cmd("upgrade", json=False))
     if not a.apt and ops.has_flatpak():
         rc |= run(ops.flatpak_cmd("upgrade"))
     return 1 if rc else 0
+
+
+def cmd_undo(a, cat):
+    last = safety.last_change()
+    if not last:
+        print("No update to undo: there is no apt snapshot pair (is the system on Btrfs with snapper?).")
+        return 1
+    pkgs = safety.recorded_update(safety.snapshot_epoch(last["date"]))
+    print(f"Last software change: {last['date'][:16]} (snapshots {last['pre']} → {last['post']})")
+    if pkgs:
+        print(f"  {len(pkgs)} packages: " + ", ".join(pkgs[:12]) + (", …" if len(pkgs) > 12 else ""))
+    print("System files go back to how they were before it; your home folder is not touched,\n"
+          "and the current state is saved as a snapshot first.")
+    if not a.yes and not ask("Undo it?"):
+        return 1
+    rc = run(ops.apt_cmd("undo", [str(last["pre"]), str(last["post"])], json=False))
+    if rc == 0:
+        print(f"{GREEN}Done.{RESET} Restart your computer to finish.")
+    return rc
 
 
 def cmd_list(a, cat):
@@ -207,6 +262,9 @@ def main(argv=None):
     g = p.add_mutually_exclusive_group()
     g.add_argument("--apt", action="store_true", help="only Debian packages")
     g.add_argument("--flatpak", action="store_true", help="only Flatpak apps")
+    p.add_argument("--yes", "-y", action="store_true", help="don't ask, even if serious bugs are reported")
+    p = sub.add_parser("undo")
+    p.add_argument("--yes", "-y", action="store_true", help="don't ask for confirmation")
     sub.add_parser("list", aliases=["ls"])
     p = sub.add_parser("info", aliases=["show"])
     p.add_argument("name")
@@ -221,9 +279,9 @@ def main(argv=None):
     fn = {"search": cmd_search, "s": cmd_search, "install": cmd_install, "i": cmd_install, "add": cmd_install,
           "remove": cmd_remove, "rm": cmd_remove, "uninstall": cmd_remove, "update": cmd_update,
           "refresh": cmd_update, "upgrade": cmd_upgrade, "up": cmd_upgrade, "list": cmd_list, "ls": cmd_list,
-          "info": cmd_info, "show": cmd_info}[a.cmd]
+          "info": cmd_info, "show": cmd_info, "undo": cmd_undo}[a.cmd]
     cat = Catalog()
-    if fn not in (cmd_update, cmd_upgrade):
+    if fn not in (cmd_update, cmd_upgrade, cmd_undo):
         cat.load()
     try:
         return fn(a, cat)

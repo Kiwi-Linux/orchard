@@ -6,10 +6,12 @@
   orchard-helper [--json] remove PKG...
   orchard-helper [--json] upgrade            (apt full-upgrade, refuses to remove core packages)
   orchard-helper [--json] autoremove
+  orchard-helper [--json] undo PRE POST      (revert the newest apt snapshot pair PRE..POST)
 
 --json prints one JSON object per line: {"type": "progress", "percent": 42.0, "text": "..."},
 {"type": "log", "message": "..."}, {"type": "error", "message": "..."}, {"type": "done"}.
 """
+import glob
 import json
 import os
 import re
@@ -89,6 +91,64 @@ def removals(args):
     return [line.split()[1] for line in r.stdout.splitlines() if line.startswith("Remv ")]
 
 
+def snapper_list():
+    r = subprocess.run(["snapper", "--jsonout", "-c", "root", "list"], capture_output=True, text=True,
+                       env=dict(os.environ, LC_ALL="C"))
+    try:
+        return json.loads(r.stdout).get("root", [])
+    except ValueError:
+        return []
+
+
+def sync_systemd_boot():
+    """systemd-boot keeps kernels on the EFI partition, which snapshots don't cover:
+    after an undo, drop boot entries whose modules are gone and add missing ones."""
+    if subprocess.run(["bootctl", "is-installed"], capture_output=True).returncode != 0:
+        return
+    have = {os.path.basename(d) for d in glob.glob("/usr/lib/modules/*") if os.path.isdir(d + "/kernel")}
+    entries = set()
+    for esp in ("/boot/efi", "/efi", "/boot"):
+        try:
+            mid = open("/etc/machine-id").read().strip()
+        except OSError:
+            return
+        entries |= {os.path.basename(d) for d in glob.glob(f"{esp}/{mid}/*") if os.path.isdir(d)}
+    for ver in sorted(entries - have):
+        emit("log", message=f"removing boot entry for kernel {ver}")
+        subprocess.run(["kernel-install", "remove", ver])
+    for ver in sorted(have - entries):
+        img = f"/boot/vmlinuz-{ver}"
+        if os.path.exists(img):
+            emit("log", message=f"adding boot entry for kernel {ver}")
+            subprocess.run(["kernel-install", "add", ver, img])
+
+
+def undo(pre, post):
+    snaps = snapper_list()
+    apt_posts = [s for s in snaps if s.get("type") == "post" and (s.get("description") or "").strip() == "apt"]
+    if not apt_posts or int(apt_posts[-1]["number"]) != post or int(apt_posts[-1].get("pre-number", -1)) != pre:
+        return fail("only the most recent update can be undone")
+    emit("progress", percent=5, text="Taking a snapshot of the current state")
+    r = subprocess.run(["snapper", "-c", "root", "create", "--type", "single", "--cleanup-algorithm", "number",
+                        "--print-number", "--description", f"before undoing update {pre}..{post}"],
+                       capture_output=True, text=True)
+    if r.returncode:
+        return fail("could not take a snapshot first: " + r.stderr.strip())
+    emit("log", message=f"current state saved as snapshot {r.stdout.strip()}")
+    emit("progress", percent=20, text="Restoring files from before the update")
+    p = subprocess.run(["snapper", "-c", "root", "undochange", f"{pre}..{post}"],
+                       capture_output=True, text=True)
+    for line in (p.stdout + p.stderr).splitlines()[-15:]:
+        emit("log", message=line)
+    if p.returncode:
+        return fail("undo failed (snapper exit code %d)" % p.returncode)
+    emit("progress", percent=85, text="Updating the boot menu")
+    sync_systemd_boot()
+    if os.path.exists("/usr/sbin/update-grub") and os.path.isdir("/boot/grub"):
+        subprocess.run(["update-grub"], capture_output=True)
+    return 0
+
+
 def fail(msg, tail=None):
     if tail:
         emit("log", message="\n".join(tail))
@@ -108,6 +168,15 @@ def main(argv):
         print(__doc__)
         return 2
     cmd, pkgs = argv[0], argv[1:]
+    if cmd == "undo":
+        if len(pkgs) != 2 or not all(x.isdigit() for x in pkgs):
+            return fail("usage: undo PRE POST")
+        rc = undo(int(pkgs[0]), int(pkgs[1]))
+        if rc:
+            return rc
+        emit("progress", percent=100, text="Done")
+        emit("done")
+        return 0
     for p in pkgs:
         if not PKG_RE.match(p):
             return fail(f"not a package name: {p}")

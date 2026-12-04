@@ -2,7 +2,7 @@
 _orchard() {
     local cur=${COMP_WORDS[COMP_CWORD]} cmd=${COMP_WORDS[1]}
     if [ "$COMP_CWORD" -eq 1 ]; then
-        COMPREPLY=($(compgen -W "search install remove update upgrade list info gui" -- "$cur"))
+        COMPREPLY=($(compgen -W "search install remove update upgrade undo list info gui" -- "$cur"))
     elif [ "$cmd" = install ] || [ "$cmd" = info ]; then
         COMPREPLY=($(compgen -W "--apt --flatpak $(apt-cache pkgnames "$cur" 2>/dev/null | head -50)" -- "$cur"))
     elif [ "$cmd" = remove ]; then
