@@ -1,3 +1,9 @@
+kiwi-orchard (0.3.3) unstable; urgency=medium
+
+  * Translated menu entries (name, description and search keywords).
+
+ -- Kiwi Linux Team <team@kiwi-linux.github.io>  Fri, 04 Dec 2026 15:01:12 +0200
+
 kiwi-orchard (0.3.2) unstable; urgency=medium
 
   * Translations: Japanese, Russian.

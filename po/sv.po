@@ -4,10 +4,26 @@ msgstr ""
 "PO-Revision-Date: 2026-12-04 12:28+0000\n"
 "Last-Translator: Kiwi Linux\n"
 "Language-Team: Kiwi Linux\n"
+"Language: sv\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
-"Language: sv\n"
 "Content-Transfer-Encoding: 8bit\n"
+
+#: data/org.kiwilinux.orchard.desktop:10
+msgid "software;apps;install;store;update;flatpak;flathub;apt;debian;"
+msgstr "programvara;appar;installera;butik;uppdatera;software;apps;install;store;update;flatpak;flathub;apt;debian;"
+
+#: data/org.kiwilinux.orchard.desktop:3
+msgid "Kiwi Orchard"
+msgstr "Kiwi Orchard"
+
+#: data/org.kiwilinux.orchard.desktop:4
+msgid "Software"
+msgstr "Programvara"
+
+#: data/org.kiwilinux.orchard.desktop:5
+msgid "Install apps from Debian and Flathub, and keep them up to date"
+msgstr "Installera appar från Debian och Flathub och håll dem uppdaterade"
 
 #: orchard/catalog.py:19
 msgid "Internet"
@@ -96,7 +112,8 @@ msgstr "Ångrar den senaste uppdateringen"
 
 #: orchard/gui.py:370
 msgid "The last update was undone. Restart your computer to finish."
-msgstr "Den senaste uppdateringen har ångrats. Starta om datorn för att slutföra."
+msgstr ""
+"Den senaste uppdateringen har ångrats. Starta om datorn för att slutföra."
 
 #: orchard/qml/AppCard.qml:34 orchard/qml/Main.qml:22 orchard/qml/Main.qml:93
 msgid "Installed"
@@ -207,8 +224,12 @@ msgid "Flatpak is not installed, so Flathub apps are not shown."
 msgstr "Flatpak är inte installerat, så appar från Flathub visas inte."
 
 #: orchard/qml/SettingsPage.qml:38
-msgid "Orchard also works in a terminal: try <b>orchard search</b>, <b>orchard install</b> and <b>orchard upgrade</b>."
-msgstr "Orchard fungerar också i en terminal: prova <b>orchard search</b>, <b>orchard install</b> och <b>orchard upgrade</b>."
+msgid ""
+"Orchard also works in a terminal: try <b>orchard search</b>, <b>orchard "
+"install</b> and <b>orchard upgrade</b>."
+msgstr ""
+"Orchard fungerar också i en terminal: prova <b>orchard search</b>, "
+"<b>orchard install</b> och <b>orchard upgrade</b>."
 
 #: orchard/qml/UpdatesPage.qml:104
 #, qt-format
@@ -226,8 +247,11 @@ msgid "%1 packages: %2"
 msgstr "%1 paket: %2"
 
 #: orchard/qml/UpdatesPage.qml:153
-msgid "Something went wrong after updating? Put the system back as it was before."
-msgstr "Gick något fel efter uppdateringen? Återställ systemet till hur det var innan."
+msgid ""
+"Something went wrong after updating? Put the system back as it was before."
+msgstr ""
+"Gick något fel efter uppdateringen? Återställ systemet till hur det var "
+"innan."
 
 #: orchard/qml/UpdatesPage.qml:157
 msgid "Undo last update…"
@@ -243,12 +267,22 @@ msgstr "Ångra den senaste uppdateringen?"
 
 #: orchard/qml/UpdatesPage.qml:174
 #, qt-format
-msgid "System files go back to how they were before the update of %1. Your files in your home folder are not touched, and the current state is saved as a snapshot first."
-msgstr "Systemfilerna återställs till hur de var före uppdateringen %1. Filerna i din hemmapp rörs inte, och det nuvarande läget sparas först som en ögonblicksbild."
+msgid ""
+"System files go back to how they were before the update of %1. Your files in "
+"your home folder are not touched, and the current state is saved as a "
+"snapshot first."
+msgstr ""
+"Systemfilerna återställs till hur de var före uppdateringen %1. Filerna i "
+"din hemmapp rörs inte, och det nuvarande läget sparas först som en "
+"ögonblicksbild."
 
 #: orchard/qml/UpdatesPage.qml:175
-msgid "Restart your computer afterwards. The next update will offer the same versions again, so if they caused trouble, wait a few days before updating."
-msgstr "Starta om datorn efteråt. Nästa uppdatering erbjuder samma versioner igen, så om de orsakade problem, vänta några dagar innan du uppdaterar."
+msgid ""
+"Restart your computer afterwards. The next update will offer the same "
+"versions again, so if they caused trouble, wait a few days before updating."
+msgstr ""
+"Starta om datorn efteråt. Nästa uppdatering erbjuder samma versioner igen, "
+"så om de orsakade problem, vänta några dagar innan du uppdaterar."
 
 #: orchard/qml/UpdatesPage.qml:179
 msgid "Undo update"
@@ -285,11 +319,17 @@ msgstr "Uppdatera allt"
 
 #: orchard/qml/UpdatesPage.qml:42
 msgid "Checking Debian's bug tracker for serious bugs in these updates…"
-msgstr "Söker i Debians felrapportsystem efter allvarliga fel i de här uppdateringarna…"
+msgstr ""
+"Söker i Debians felrapportsystem efter allvarliga fel i de här "
+"uppdateringarna…"
 
 #: orchard/qml/UpdatesPage.qml:49
-msgid "Couldn't reach Debian's bug tracker, so these updates weren't checked for known serious bugs."
-msgstr "Kunde inte nå Debians felrapportsystem, så de här uppdateringarna har inte kontrollerats för kända allvarliga fel."
+msgid ""
+"Couldn't reach Debian's bug tracker, so these updates weren't checked for "
+"known serious bugs."
+msgstr ""
+"Kunde inte nå Debians felrapportsystem, så de här uppdateringarna har inte "
+"kontrollerats för kända allvarliga fel."
 
 #: orchard/qml/UpdatesPage.qml:72
 msgid "1 serious bug is reported against these updates"
@@ -301,11 +341,16 @@ msgid "%1 serious bugs are reported against these updates"
 msgstr "%1 allvarliga fel är rapporterade för de här uppdateringarna"
 
 #: orchard/qml/UpdatesPage.qml:80
-msgid "Debian Testing and Sid sometimes get broken packages for a few days. You can wait and check again later, or update anyway: you can undo an update from this page."
-msgstr "Debian Testing och Sid får ibland trasiga paket under några dagar. Du kan vänta och kontrollera igen senare, eller uppdatera ändå: du kan ångra en uppdatering från den här sidan."
+msgid ""
+"Debian Testing and Sid sometimes get broken packages for a few days. You can "
+"wait and check again later, or update anyway: you can undo an update from "
+"this page."
+msgstr ""
+"Debian Testing och Sid får ibland trasiga paket under några dagar. Du kan "
+"vänta och kontrollera igen senare, eller uppdatera ändå: du kan ångra en "
+"uppdatering från den här sidan."
 
 #: orchard/qml/UpdatesPage.qml:98
 #, qt-format
 msgid "Open %1"
 msgstr "Öppna %1"
-

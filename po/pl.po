@@ -4,10 +4,26 @@ msgstr ""
 "PO-Revision-Date: 2026-12-04 12:28+0000\n"
 "Last-Translator: Kiwi Linux\n"
 "Language-Team: Kiwi Linux\n"
+"Language: pl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
-"Language: pl\n"
 "Content-Transfer-Encoding: 8bit\n"
+
+#: data/org.kiwilinux.orchard.desktop:10
+msgid "software;apps;install;store;update;flatpak;flathub;apt;debian;"
+msgstr "oprogramowanie;aplikacje;instaluj;sklep;aktualizacja;software;apps;install;store;update;flatpak;flathub;apt;debian;"
+
+#: data/org.kiwilinux.orchard.desktop:3
+msgid "Kiwi Orchard"
+msgstr "Kiwi Orchard"
+
+#: data/org.kiwilinux.orchard.desktop:4
+msgid "Software"
+msgstr "Oprogramowanie"
+
+#: data/org.kiwilinux.orchard.desktop:5
+msgid "Install apps from Debian and Flathub, and keep them up to date"
+msgstr "Instaluj aplikacje z Debiana i Flathuba i aktualizuj je"
 
 #: orchard/catalog.py:19
 msgid "Internet"
@@ -96,7 +112,9 @@ msgstr "Cofanie ostatniej aktualizacji"
 
 #: orchard/gui.py:370
 msgid "The last update was undone. Restart your computer to finish."
-msgstr "Ostatnia aktualizacja została cofnięta. Uruchom komputer ponownie, aby zakończyć."
+msgstr ""
+"Ostatnia aktualizacja została cofnięta. Uruchom komputer ponownie, aby "
+"zakończyć."
 
 #: orchard/qml/AppCard.qml:34 orchard/qml/Main.qml:22 orchard/qml/Main.qml:93
 msgid "Installed"
@@ -204,11 +222,16 @@ msgstr "Flathub: nowsze wersje, działa w piaskownicy"
 
 #: orchard/qml/SettingsPage.qml:30
 msgid "Flatpak is not installed, so Flathub apps are not shown."
-msgstr "Flatpak nie jest zainstalowany, więc aplikacje z Flathuba nie są pokazywane."
+msgstr ""
+"Flatpak nie jest zainstalowany, więc aplikacje z Flathuba nie są pokazywane."
 
 #: orchard/qml/SettingsPage.qml:38
-msgid "Orchard also works in a terminal: try <b>orchard search</b>, <b>orchard install</b> and <b>orchard upgrade</b>."
-msgstr "Orchard działa też w terminalu: wypróbuj <b>orchard search</b>, <b>orchard install</b> i <b>orchard upgrade</b>."
+msgid ""
+"Orchard also works in a terminal: try <b>orchard search</b>, <b>orchard "
+"install</b> and <b>orchard upgrade</b>."
+msgstr ""
+"Orchard działa też w terminalu: wypróbuj <b>orchard search</b>, <b>orchard "
+"install</b> i <b>orchard upgrade</b>."
 
 #: orchard/qml/UpdatesPage.qml:104
 #, qt-format
@@ -226,7 +249,8 @@ msgid "%1 packages: %2"
 msgstr "Pakiety (%1): %2"
 
 #: orchard/qml/UpdatesPage.qml:153
-msgid "Something went wrong after updating? Put the system back as it was before."
+msgid ""
+"Something went wrong after updating? Put the system back as it was before."
 msgstr "Coś nie działa po aktualizacji? Przywróć system do stanu sprzed niej."
 
 #: orchard/qml/UpdatesPage.qml:157
@@ -243,12 +267,22 @@ msgstr "Cofnąć ostatnią aktualizację?"
 
 #: orchard/qml/UpdatesPage.qml:174
 #, qt-format
-msgid "System files go back to how they were before the update of %1. Your files in your home folder are not touched, and the current state is saved as a snapshot first."
-msgstr "Pliki systemowe wrócą do stanu sprzed aktualizacji z %1. Pliki w twoim katalogu domowym pozostaną nietknięte, a obecny stan zostanie najpierw zapisany jako migawka."
+msgid ""
+"System files go back to how they were before the update of %1. Your files in "
+"your home folder are not touched, and the current state is saved as a "
+"snapshot first."
+msgstr ""
+"Pliki systemowe wrócą do stanu sprzed aktualizacji z %1. Pliki w twoim "
+"katalogu domowym pozostaną nietknięte, a obecny stan zostanie najpierw "
+"zapisany jako migawka."
 
 #: orchard/qml/UpdatesPage.qml:175
-msgid "Restart your computer afterwards. The next update will offer the same versions again, so if they caused trouble, wait a few days before updating."
-msgstr "Potem uruchom komputer ponownie. Następna aktualizacja znów zaproponuje te same wersje, więc jeśli sprawiały problemy, odczekaj kilka dni."
+msgid ""
+"Restart your computer afterwards. The next update will offer the same "
+"versions again, so if they caused trouble, wait a few days before updating."
+msgstr ""
+"Potem uruchom komputer ponownie. Następna aktualizacja znów zaproponuje te "
+"same wersje, więc jeśli sprawiały problemy, odczekaj kilka dni."
 
 #: orchard/qml/UpdatesPage.qml:179
 msgid "Undo update"
@@ -285,11 +319,17 @@ msgstr "Zaktualizuj wszystko"
 
 #: orchard/qml/UpdatesPage.qml:42
 msgid "Checking Debian's bug tracker for serious bugs in these updates…"
-msgstr "Sprawdzanie w systemie zgłoszeń błędów Debiana, czy te aktualizacje mają poważne błędy…"
+msgstr ""
+"Sprawdzanie w systemie zgłoszeń błędów Debiana, czy te aktualizacje mają "
+"poważne błędy…"
 
 #: orchard/qml/UpdatesPage.qml:49
-msgid "Couldn't reach Debian's bug tracker, so these updates weren't checked for known serious bugs."
-msgstr "Nie udało się połączyć z systemem zgłoszeń błędów Debiana, więc tych aktualizacji nie sprawdzono pod kątem znanych poważnych błędów."
+msgid ""
+"Couldn't reach Debian's bug tracker, so these updates weren't checked for "
+"known serious bugs."
+msgstr ""
+"Nie udało się połączyć z systemem zgłoszeń błędów Debiana, więc tych "
+"aktualizacji nie sprawdzono pod kątem znanych poważnych błędów."
 
 #: orchard/qml/UpdatesPage.qml:72
 msgid "1 serious bug is reported against these updates"
@@ -301,11 +341,16 @@ msgid "%1 serious bugs are reported against these updates"
 msgstr "Poważne błędy zgłoszone do tych aktualizacji: %1"
 
 #: orchard/qml/UpdatesPage.qml:80
-msgid "Debian Testing and Sid sometimes get broken packages for a few days. You can wait and check again later, or update anyway: you can undo an update from this page."
-msgstr "Debian Testing i Sid czasem dostają na kilka dni zepsute pakiety. Możesz poczekać i sprawdzić później albo zaktualizować mimo to: na tej stronie możesz cofnąć aktualizację."
+msgid ""
+"Debian Testing and Sid sometimes get broken packages for a few days. You can "
+"wait and check again later, or update anyway: you can undo an update from "
+"this page."
+msgstr ""
+"Debian Testing i Sid czasem dostają na kilka dni zepsute pakiety. Możesz "
+"poczekać i sprawdzić później albo zaktualizować mimo to: na tej stronie "
+"możesz cofnąć aktualizację."
 
 #: orchard/qml/UpdatesPage.qml:98
 #, qt-format
 msgid "Open %1"
 msgstr "Otwórz %1"
-

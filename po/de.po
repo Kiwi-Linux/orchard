@@ -9,6 +9,22 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
+#: data/org.kiwilinux.orchard.desktop:10
+msgid "software;apps;install;store;update;flatpak;flathub;apt;debian;"
+msgstr "Software;Apps;installieren;Updates;software;apps;install;store;update;flatpak;flathub;apt;debian;"
+
+#: data/org.kiwilinux.orchard.desktop:3
+msgid "Kiwi Orchard"
+msgstr "Kiwi Orchard"
+
+#: data/org.kiwilinux.orchard.desktop:4
+msgid "Software"
+msgstr "Software"
+
+#: data/org.kiwilinux.orchard.desktop:5
+msgid "Install apps from Debian and Flathub, and keep them up to date"
+msgstr "Apps aus Debian und Flathub installieren und aktuell halten"
+
 #: orchard/catalog.py:19
 msgid "Internet"
 msgstr "Internet"
