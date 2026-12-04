@@ -12,7 +12,7 @@ Flathub in one catalog.
 - `orchard-helper` does the privileged work through polkit.
 
 Undo uses the Btrfs snapshots snapper takes around every apt run (`snapper undochange`).
-Translations: German, Spanish, French, Italian, Polish, Swedish, Brazilian Portuguese (`po/`).
+Translations: German, Spanish, French, Italian, Polish, Swedish, Brazilian Portuguese, Russian, Japanese (`po/`).
 
 ## Where it is developed
 
