@@ -33,7 +33,7 @@ Page {
         Label {
             anchors.centerIn: parent
             visible: backend.loaded && page.items.length === 0
-            text: "Nothing here."
+            text: qsTr("Nothing here.")
             opacity: 0.6
         }
     }

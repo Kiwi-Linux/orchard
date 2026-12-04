@@ -3,6 +3,9 @@ PYDIR = $(DESTDIR)/usr/lib/python3/dist-packages/orchard
 all:
 	python3 -m py_compile orchard/*.py helper/orchard-helper
 install:
+	for po in po/*.po; do [ -e "$$po" ] || continue; lang=$$(basename $$po .po); \
+		install -d $(DESTDIR)/usr/share/locale/$$lang/LC_MESSAGES; \
+		msgfmt --check -o $(DESTDIR)/usr/share/locale/$$lang/LC_MESSAGES/kiwi-orchard.mo $$po; done
 	install -d $(PYDIR)/qml
 	install -m644 orchard/*.py $(PYDIR)/
 	install -m644 orchard/qml/*.qml $(PYDIR)/qml/

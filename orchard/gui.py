@@ -10,7 +10,8 @@ from PySide6.QtGui import QColor, QGuiApplication, QIcon, QPixmap
 from PySide6.QtQml import QQmlApplicationEngine
 from PySide6.QtQuick import QQuickImageProvider
 
-from . import ops, safety
+from . import i18n, ops, safety
+from .i18n import _
 from .catalog import CATEGORIES, SOURCE_NAMES, Catalog
 from .cli import CONFIG, prefer
 
@@ -107,7 +108,7 @@ class Backend(QObject):
 
     @Property("QVariantList", constant=True)
     def categories(self):
-        return [{"id": c[0], "name": c[1], "icon": "image://theme/" + c[3]} for c in CATEGORIES]
+        return [{"id": c[0], "name": _(c[1]), "icon": "image://theme/" + c[3]} for c in CATEGORIES]
 
     @Slot(result="QVariantList")
     def picks(self):
@@ -196,27 +197,27 @@ class Backend(QObject):
     def install(self, key, idx):
         a = self.cat.get(key)
         v = a["variants"][idx]
-        self._enqueue(key, f"Installing {a['name']}", ops.command_for("install", v), v["kind"])
+        self._enqueue(key, _("Installing {app}").format(app=a["name"]), ops.command_for("install", v), v["kind"])
 
     @Slot(str, int)
     def remove(self, key, idx):
         a = self.cat.get(key)
         v = a["variants"][idx]
-        self._enqueue(key, f"Removing {a['name']}", ops.command_for("remove", v), v["kind"])
+        self._enqueue(key, _("Removing {app}").format(app=a["name"]), ops.command_for("remove", v), v["kind"])
 
     @Slot(str, int)
     def launch(self, key, idx):
         a = self.cat.get(key)
         if not ops.launch(a["variants"][idx]):
-            self.message.emit(f"Could not start {a['name']}.")
+            self.message.emit(_("Could not start {app}.").format(app=a["name"]))
 
     @Slot()
     def upgradeAll(self):
         if self._updates_apt:
-            safety.record_update([p for p, _, _ in self._updates_apt])
-            self._enqueue("", "Updating Debian packages", ops.apt_cmd("upgrade"), "apt")
+            safety.record_update([u[0] for u in self._updates_apt])
+            self._enqueue("", _("Updating Debian packages"), ops.apt_cmd("upgrade"), "apt")
         if self._updates_fp:
-            self._enqueue("", "Updating Flatpak apps", ops.flatpak_cmd("upgrade"), "flatpak")
+            self._enqueue("", _("Updating Flatpak apps"), ops.flatpak_cmd("upgrade"), "flatpak")
 
     def _next(self):
         if not self._queue:
@@ -263,8 +264,9 @@ class Backend(QObject):
         t = self._current
         if code != 0:
             if code in (126, 127) and not self._error:
-                self._error = "permission was not granted"
-            self.message.emit(f"{t['title']} failed: {self._error or 'exit code ' + str(code)}")
+                self._error = _("permission was not granted")
+            self.message.emit(_("{task} failed: {reason}").format(
+                task=t["title"], reason=self._error or _("exit code {code}").format(code=code)))
         elif t.get("ok_msg"):
             self.message.emit(t["ok_msg"])
         self._proc.deleteLater()
@@ -283,16 +285,16 @@ class Backend(QObject):
     @Property("QVariantList", notify=updatesChanged)
     def updates(self):
         res = [{"name": p, "detail": f"{old} → {new}", "source": "Debian"} for p, old, new in self._updates_apt]
-        res += [{"name": n, "detail": ver, "source": "Flathub"} for _, n, ver in self._updates_fp]
+        res += [{"name": n, "detail": ver, "source": "Flathub"} for _id, n, ver in self._updates_fp]
         return res
 
     @Slot(bool)
     def checkUpdates(self, refresh=True):
         """Look for updates; with refresh, download fresh package lists first (asks for a password)."""
         if refresh:
-            self._enqueue("", "Checking for updates", ops.apt_cmd("refresh"), "apt")
+            self._enqueue("", _("Checking for updates"), ops.apt_cmd("refresh"), "apt")
             if ops.has_flatpak():
-                self._enqueue("", "Refreshing Flathub", ops.flatpak_cmd("refresh"), "flatpak")
+                self._enqueue("", _("Refreshing Flathub"), ops.flatpak_cmd("refresh"), "flatpak")
             return
         self._checking = True
         self.updatesChanged.emit()
@@ -363,9 +365,9 @@ class Backend(QObject):
     def undoLastUpdate(self):
         if not self._last:
             return
-        self._enqueue("", "Undoing the last update",
+        self._enqueue("", _("Undoing the last update"),
                       ops.apt_cmd("undo", [str(self._last["pre"]), str(self._last["post"])]), "apt",
-                      ok_msg="The last update was undone. Restart your computer to finish.")
+                      ok_msg=_("The last update was undone. Restart your computer to finish."))
 
     @Slot(str)
     def openUrl(self, url):
@@ -386,6 +388,7 @@ def main():
     app = QGuiApplication([sys.argv[0]] + qt_args)
     app.setApplicationName("kiwi-orchard")
     app.setApplicationDisplayName("Kiwi Orchard")
+    i18n.install(app, "kiwi-orchard", HERE)
     app.setDesktopFileName("org.kiwilinux.orchard")
     app.setWindowIcon(QIcon.fromTheme("kiwi-orchard", QIcon.fromTheme("system-software-install")))
 

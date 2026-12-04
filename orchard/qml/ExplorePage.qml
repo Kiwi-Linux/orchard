@@ -21,7 +21,7 @@ ScrollView {
         Item { height: 8 }
         Label {
             Layout.leftMargin: 24
-            text: "Categories"
+            text: qsTr("Categories")
             font.pixelSize: 18; font.bold: true
         }
         GridLayout {
@@ -48,7 +48,7 @@ ScrollView {
         Label {
             Layout.leftMargin: 24
             Layout.topMargin: 8
-            text: "Kiwi's picks"
+            text: qsTr("Kiwi's picks")
             font.pixelSize: 18; font.bold: true
         }
         BusyIndicator { visible: !backend.loaded; running: visible; Layout.alignment: Qt.AlignHCenter }

@@ -49,21 +49,21 @@ ScrollView {
                 Button {
                     visible: page.v && !page.v.installed
                     enabled: !page.app.busy
-                    text: page.app.busy ? "Waiting…" : "Install"
+                    text: page.app.busy ? qsTr("Waiting…") : qsTr("Install")
                     highlighted: true
                     icon.name: "download"
                     onClicked: backend.install(page.key, page.sel)
                 }
                 Button {
                     visible: page.v && page.v.installed && page.v.launchable
-                    text: "Open"
+                    text: qsTr("Open")
                     highlighted: true
                     onClicked: backend.launch(page.key, page.sel)
                 }
                 Button {
                     visible: page.v && page.v.installed
                     enabled: !page.app.busy
-                    text: page.app.busy ? "Waiting…" : "Remove"
+                    text: page.app.busy ? qsTr("Waiting…") : qsTr("Remove")
                     icon.name: "edit-delete"
                     onClicked: backend.remove(page.key, page.sel)
                 }
@@ -75,7 +75,7 @@ ScrollView {
             Layout.leftMargin: 24
             visible: page.app.variants && page.app.variants.length > 1
             spacing: 6
-            Label { text: "Source:"; opacity: 0.7 }
+            Label { text: qsTr("Source:"); opacity: 0.7 }
             Repeater {
                 model: page.app.variants || []
                 delegate: Button {
@@ -90,7 +90,8 @@ ScrollView {
         Label {
             Layout.leftMargin: 24
             visible: page.app.variants && page.app.variants.length === 1
-            text: page.v ? "From " + page.v.source + (page.v.version ? ", version " + page.v.version : "") : ""
+            text: page.v ? (page.v.version ? qsTr("From %1, version %2").arg(page.v.source).arg(page.v.version)
+                                          : qsTr("From %1").arg(page.v.source)) : ""
             opacity: 0.7
         }
 
@@ -121,11 +122,11 @@ ScrollView {
             Layout.topMargin: 0
             columns: 2
             columnSpacing: 16
-            Label { text: "Package"; opacity: 0.6 }
+            Label { text: qsTr("Package"); opacity: 0.6 }
             Label { text: page.v ? page.v.ref : ""; font.family: "monospace" }
-            Label { text: "License"; opacity: 0.6; visible: page.v && page.v.license !== "" }
+            Label { text: qsTr("License"); opacity: 0.6; visible: page.v && page.v.license !== "" }
             Label { text: page.v ? page.v.license : ""; visible: page.v && page.v.license !== "" }
-            Label { text: "Website"; opacity: 0.6; visible: page.v && page.v.homepage !== "" }
+            Label { text: qsTr("Website"); opacity: 0.6; visible: page.v && page.v.homepage !== "" }
             Label {
                 visible: page.v && page.v.homepage !== ""
                 text: page.v ? "<a href=\"" + page.v.homepage + "\">" + page.v.homepage + "</a>" : ""

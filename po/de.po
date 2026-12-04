@@ -1,0 +1,343 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: kiwi-orchard\n"
+"PO-Revision-Date: 2026-12-04 09:34+0000\n"
+"Last-Translator: Kiwi Linux\n"
+"Language-Team: Kiwi Linux\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: orchard/catalog.py:19
+msgid "Internet"
+msgstr "Internet"
+
+#: orchard/catalog.py:20
+msgid "Office"
+msgstr "Büro"
+
+#: orchard/catalog.py:21
+msgid "Graphics & Photos"
+msgstr "Grafik & Fotos"
+
+#: orchard/catalog.py:22
+msgid "Audio & Video"
+msgstr "Audio & Video"
+
+#: orchard/catalog.py:23
+msgid "Games"
+msgstr "Spiele"
+
+#: orchard/catalog.py:24
+msgid "Development"
+msgstr "Entwicklung"
+
+#: orchard/catalog.py:25
+msgid "Education & Science"
+msgstr "Bildung & Wissenschaft"
+
+#: orchard/catalog.py:26
+msgid "Utilities"
+msgstr "Dienstprogramme"
+
+#: orchard/catalog.py:27
+msgid "System"
+msgstr "System"
+
+#: orchard/gui.py:200
+#, python-brace-format
+msgid "Installing {app}"
+msgstr "{app} wird installiert"
+
+#: orchard/gui.py:206
+#, python-brace-format
+msgid "Removing {app}"
+msgstr "{app} wird entfernt"
+
+#: orchard/gui.py:212
+#, python-brace-format
+msgid "Could not start {app}."
+msgstr "{app} konnte nicht gestartet werden."
+
+#: orchard/gui.py:218
+msgid "Updating Debian packages"
+msgstr "Debian-Pakete werden aktualisiert"
+
+#: orchard/gui.py:220
+msgid "Updating Flatpak apps"
+msgstr "Flatpak-Apps werden aktualisiert"
+
+#: orchard/gui.py:267
+msgid "permission was not granted"
+msgstr "die Berechtigung wurde nicht erteilt"
+
+#: orchard/gui.py:268
+#, python-brace-format
+msgid "{task} failed: {reason}"
+msgstr "{task} fehlgeschlagen: {reason}"
+
+#: orchard/gui.py:269
+#, python-brace-format
+msgid "exit code {code}"
+msgstr "Exit-Code {code}"
+
+#: orchard/gui.py:295
+msgid "Checking for updates"
+msgstr "Suche nach Updates"
+
+#: orchard/gui.py:297
+msgid "Refreshing Flathub"
+msgstr "Flathub wird aktualisiert"
+
+#: orchard/gui.py:368
+msgid "Undoing the last update"
+msgstr "Das letzte Update wird rückgängig gemacht"
+
+#: orchard/gui.py:370
+msgid "The last update was undone. Restart your computer to finish."
+msgstr ""
+"Das letzte Update wurde rückgängig gemacht. Starte den Computer neu, um "
+"abzuschließen."
+
+#: orchard/qml/AppCard.qml:34 orchard/qml/Main.qml:22 orchard/qml/Main.qml:93
+msgid "Installed"
+msgstr "Installiert"
+
+#: orchard/qml/AppListPage.qml:36
+msgid "Nothing here."
+msgstr "Hier ist nichts."
+
+#: orchard/qml/AppPage.qml:125
+msgid "Package"
+msgstr "Paket"
+
+#: orchard/qml/AppPage.qml:127
+msgid "License"
+msgstr "Lizenz"
+
+#: orchard/qml/AppPage.qml:129
+msgid "Website"
+msgstr "Website"
+
+#: orchard/qml/AppPage.qml:52 orchard/qml/AppPage.qml:66
+msgid "Waiting…"
+msgstr "Wartet…"
+
+#: orchard/qml/AppPage.qml:52
+msgid "Install"
+msgstr "Installieren"
+
+#: orchard/qml/AppPage.qml:59
+msgid "Open"
+msgstr "Öffnen"
+
+#: orchard/qml/AppPage.qml:66
+msgid "Remove"
+msgstr "Entfernen"
+
+#: orchard/qml/AppPage.qml:78
+msgid "Source:"
+msgstr "Quelle:"
+
+#: orchard/qml/AppPage.qml:93
+#, qt-format
+msgid "From %1, version %2"
+msgstr "Aus %1, Version %2"
+
+#: orchard/qml/AppPage.qml:94
+#, qt-format
+msgid "From %1"
+msgstr "Aus %1"
+
+#: orchard/qml/ExplorePage.qml:24
+msgid "Categories"
+msgstr "Kategorien"
+
+#: orchard/qml/ExplorePage.qml:51
+msgid "Kiwi's picks"
+msgstr "Kiwis Empfehlungen"
+
+#: orchard/qml/Main.qml:132
+#, qt-format
+msgid "%1 waiting"
+msgstr "%1 wartend"
+
+#: orchard/qml/Main.qml:47
+msgid "Back"
+msgstr "Zurück"
+
+#: orchard/qml/Main.qml:53
+msgid "Search apps in Debian and Flathub"
+msgstr "Apps in Debian und Flathub suchen"
+
+#: orchard/qml/Main.qml:53
+msgid "Loading the catalog…"
+msgstr "Katalog wird geladen…"
+
+#: orchard/qml/Main.qml:62
+#, qt-format
+msgid "Results for “%1”"
+msgstr "Ergebnisse für „%1“"
+
+#: orchard/qml/Main.qml:92
+msgid "Explore"
+msgstr "Entdecken"
+
+#: orchard/qml/Main.qml:94
+msgid "Updates"
+msgstr "Updates"
+
+#: orchard/qml/Main.qml:96 orchard/qml/SettingsPage.qml:11
+msgid "Settings"
+msgstr "Einstellungen"
+
+#: orchard/qml/SettingsPage.qml:13
+msgid "When an app is in both Debian and Flathub, suggest:"
+msgstr "Wenn eine App in Debian und Flathub verfügbar ist, empfehle:"
+
+#: orchard/qml/SettingsPage.qml:17
+msgid "Debian: fits the system, updated with it"
+msgstr "Debian: passt zum System, wird mit ihm aktualisiert"
+
+#: orchard/qml/SettingsPage.qml:23
+msgid "Flathub: newer versions, runs in a sandbox"
+msgstr "Flathub: neuere Versionen, läuft in einer Sandbox"
+
+#: orchard/qml/SettingsPage.qml:30
+msgid "Flatpak is not installed, so Flathub apps are not shown."
+msgstr ""
+"Flatpak ist nicht installiert, daher werden keine Flathub-Apps angezeigt."
+
+#: orchard/qml/SettingsPage.qml:38
+msgid ""
+"Orchard also works in a terminal: try <b>orchard search</b>, <b>orchard "
+"install</b> and <b>orchard upgrade</b>."
+msgstr ""
+"Orchard funktioniert auch im Terminal: Probiere <b>orchard search</b>, "
+"<b>orchard install</b> und <b>orchard upgrade</b>."
+
+#: orchard/qml/UpdatesPage.qml:104
+#, qt-format
+msgid "… and %1 more"
+msgstr "… und %1 weitere"
+
+#: orchard/qml/UpdatesPage.qml:143
+#, qt-format
+msgid "Last software change: %1"
+msgstr "Letzte Softwareänderung: %1"
+
+#: orchard/qml/UpdatesPage.qml:150
+#, qt-format
+msgid "%1 packages: %2"
+msgstr "%1 Pakete: %2"
+
+#: orchard/qml/UpdatesPage.qml:153
+msgid ""
+"Something went wrong after updating? Put the system back as it was before."
+msgstr ""
+"Nach einem Update läuft etwas schief? Setze das System auf den Stand davor "
+"zurück."
+
+#: orchard/qml/UpdatesPage.qml:157
+msgid "Undo last update…"
+msgstr "Letztes Update rückgängig machen…"
+
+#: orchard/qml/UpdatesPage.qml:17
+msgid "Looking for updates…"
+msgstr "Suche nach Updates…"
+
+#: orchard/qml/UpdatesPage.qml:170
+msgid "Undo the last update?"
+msgstr "Das letzte Update rückgängig machen?"
+
+#: orchard/qml/UpdatesPage.qml:174
+#, qt-format
+msgid ""
+"System files go back to how they were before the update of %1. Your files in "
+"your home folder are not touched, and the current state is saved as a "
+"snapshot first."
+msgstr ""
+"Die Systemdateien werden auf den Stand vor dem Update vom %1 zurückgesetzt. "
+"Die Dateien in deinem Persönlichen Ordner bleiben unberührt, und der "
+"aktuelle Zustand wird vorher als Schnappschuss gesichert."
+
+#: orchard/qml/UpdatesPage.qml:175
+msgid ""
+"Restart your computer afterwards. The next update will offer the same "
+"versions again, so if they caused trouble, wait a few days before updating."
+msgstr ""
+"Starte den Computer danach neu. Das nächste Update bietet dieselben "
+"Versionen wieder an; wenn sie Probleme gemacht haben, warte also ein paar "
+"Tage mit dem Aktualisieren."
+
+#: orchard/qml/UpdatesPage.qml:179
+msgid "Undo update"
+msgstr "Update rückgängig machen"
+
+#: orchard/qml/UpdatesPage.qml:18
+msgid "1 update available"
+msgstr "1 Update verfügbar"
+
+#: orchard/qml/UpdatesPage.qml:184
+msgid "Cancel"
+msgstr "Abbrechen"
+
+#: orchard/qml/UpdatesPage.qml:19
+#, qt-format
+msgid "%1 updates available"
+msgstr "%1 Updates verfügbar"
+
+#: orchard/qml/UpdatesPage.qml:19
+msgid "Everything is up to date"
+msgstr "Alles ist aktuell"
+
+#: orchard/qml/UpdatesPage.qml:23
+msgid "Check now"
+msgstr "Jetzt prüfen"
+
+#: orchard/qml/UpdatesPage.qml:29
+msgid "Update anyway"
+msgstr "Trotzdem aktualisieren"
+
+#: orchard/qml/UpdatesPage.qml:29
+msgid "Update all"
+msgstr "Alles aktualisieren"
+
+#: orchard/qml/UpdatesPage.qml:42
+msgid "Checking Debian's bug tracker for serious bugs in these updates…"
+msgstr ""
+"Debians Fehlerdatenbank wird nach schweren Fehlern in diesen Updates "
+"durchsucht…"
+
+#: orchard/qml/UpdatesPage.qml:49
+msgid ""
+"Couldn't reach Debian's bug tracker, so these updates weren't checked for "
+"known serious bugs."
+msgstr ""
+"Debians Fehlerdatenbank war nicht erreichbar, daher wurden diese Updates "
+"nicht auf bekannte schwere Fehler geprüft."
+
+#: orchard/qml/UpdatesPage.qml:72
+msgid "1 serious bug is reported against these updates"
+msgstr "1 schwerer Fehler ist für diese Updates gemeldet"
+
+#: orchard/qml/UpdatesPage.qml:73
+#, qt-format
+msgid "%1 serious bugs are reported against these updates"
+msgstr "%1 schwere Fehler sind für diese Updates gemeldet"
+
+#: orchard/qml/UpdatesPage.qml:80
+msgid ""
+"Debian Testing and Sid sometimes get broken packages for a few days. You can "
+"wait and check again later, or update anyway: you can undo an update from "
+"this page."
+msgstr ""
+"Debian Testing und Sid bekommen manchmal für ein paar Tage kaputte Pakete. "
+"Du kannst warten und später erneut prüfen oder trotzdem aktualisieren: Auf "
+"dieser Seite kannst du ein Update rückgängig machen."
+
+#: orchard/qml/UpdatesPage.qml:98
+#, qt-format
+msgid "Open %1"
+msgstr "%1 öffnen"

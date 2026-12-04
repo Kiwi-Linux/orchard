@@ -10,16 +10,21 @@ gi.require_version("AppStream", "1.0")
 from gi.repository import AppStream  # noqa: E402
 
 # Orchard's categories: (id, name, freedesktop categories, icon)
+def N_(text):
+    """Marks a string for translation; it is translated where it is shown."""
+    return text
+
+
 CATEGORIES = [
-    ("internet", "Internet", ["Network", "WebBrowser", "Email", "Chat", "InstantMessaging"], "applications-internet"),
-    ("office", "Office", ["Office"], "applications-office"),
-    ("graphics", "Graphics & Photos", ["Graphics", "Photography"], "applications-graphics"),
-    ("multimedia", "Audio & Video", ["AudioVideo", "Audio", "Video"], "applications-multimedia"),
-    ("games", "Games", ["Game"], "applications-games"),
-    ("development", "Development", ["Development", "IDE"], "applications-development"),
-    ("education", "Education & Science", ["Education", "Science"], "applications-education"),
-    ("utilities", "Utilities", ["Utility"], "applications-utilities"),
-    ("system", "System", ["System", "Settings"], "applications-system"),
+    ("internet", N_("Internet"), ["Network", "WebBrowser", "Email", "Chat", "InstantMessaging"], "applications-internet"),
+    ("office", N_("Office"), ["Office"], "applications-office"),
+    ("graphics", N_("Graphics & Photos"), ["Graphics", "Photography"], "applications-graphics"),
+    ("multimedia", N_("Audio & Video"), ["AudioVideo", "Audio", "Video"], "applications-multimedia"),
+    ("games", N_("Games"), ["Game"], "applications-games"),
+    ("development", N_("Development"), ["Development", "IDE"], "applications-development"),
+    ("education", N_("Education & Science"), ["Education", "Science"], "applications-education"),
+    ("utilities", N_("Utilities"), ["Utility"], "applications-utilities"),
+    ("system", N_("System"), ["System", "Settings"], "applications-system"),
 ]
 
 SOURCE_NAMES = {"apt": "Debian", "flatpak": "Flathub"}

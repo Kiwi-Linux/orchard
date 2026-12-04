@@ -31,7 +31,7 @@ ItemDelegate {
                 Label { text: app.name; font.bold: true; elide: Text.ElideRight; Layout.maximumWidth: card.width - 200 }
                 Label {
                     visible: app.installed
-                    text: "Installed"
+                    text: qsTr("Installed")
                     color: win.accent
                     font.pixelSize: 11
                 }

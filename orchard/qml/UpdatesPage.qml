@@ -14,18 +14,19 @@ Page {
             Layout.fillWidth: true
             Label {
                 Layout.fillWidth: true
-                text: backend.checking ? "Looking for updates…"
-                    : backend.updateCount ? backend.updateCount + " updates available" : "Everything is up to date"
+                text: backend.checking ? qsTr("Looking for updates…")
+                    : backend.updateCount === 1 ? qsTr("1 update available")
+                    : backend.updateCount ? qsTr("%1 updates available").arg(backend.updateCount) : qsTr("Everything is up to date")
                 font.pixelSize: 18; font.bold: true
             }
             Button {
-                text: "Check now"
+                text: qsTr("Check now")
                 icon.name: "view-refresh"
                 enabled: !backend.working && !backend.checking
                 onClicked: backend.checkUpdates(true)
             }
             Button {
-                text: backend.rcBugs.length ? "Update anyway" : "Update all"
+                text: backend.rcBugs.length ? qsTr("Update anyway") : qsTr("Update all")
                 highlighted: backend.rcBugs.length === 0
                 icon.name: "update-none"
                 enabled: backend.updateCount > 0 && !backend.working
@@ -38,14 +39,14 @@ Page {
             Layout.fillWidth: true
             visible: backend.bugCheck === "checking"
             opacity: 0.7
-            text: "Checking Debian's bug tracker for serious bugs in these updates…"
+            text: qsTr("Checking Debian's bug tracker for serious bugs in these updates…")
         }
         Label {
             Layout.fillWidth: true
             visible: backend.bugCheck === "error"
             opacity: 0.7
             wrapMode: Text.WordWrap
-            text: "Couldn't reach Debian's bug tracker, so these updates weren't checked for known serious bugs."
+            text: qsTr("Couldn't reach Debian's bug tracker, so these updates weren't checked for known serious bugs.")
         }
         Frame {
             Layout.fillWidth: true
@@ -68,16 +69,15 @@ Page {
                         font.bold: true
                         wrapMode: Text.WordWrap
                         text: backend.rcBugs.length === 1
-                              ? "1 serious bug is reported against these updates"
-                              : backend.rcBugs.length + " serious bugs are reported against these updates"
+                              ? qsTr("1 serious bug is reported against these updates")
+                              : qsTr("%1 serious bugs are reported against these updates").arg(backend.rcBugs.length)
                     }
                 }
                 Label {
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
                     opacity: 0.8
-                    text: "Debian Testing and Sid sometimes get broken packages for a few days. You can wait "
-                          + "and check again later, or update anyway: you can undo an update from this page."
+                    text: qsTr("Debian Testing and Sid sometimes get broken packages for a few days. You can wait and check again later, or update anyway: you can undo an update from this page.")
                 }
                 Repeater {
                     model: backend.rcBugs.slice(0, 8)
@@ -95,13 +95,13 @@ Page {
                             Label { text: modelData.severity; opacity: 0.6; font.pixelSize: 12 }
                         }
                         ToolTip.visible: hovered
-                        ToolTip.text: "Open " + modelData.url
+                        ToolTip.text: qsTr("Open %1").arg(modelData.url)
                     }
                 }
                 Label {
                     visible: backend.rcBugs.length > 8
                     opacity: 0.7
-                    text: "… and " + (backend.rcBugs.length - 8) + " more"
+                    text: qsTr("… and %1 more").arg(backend.rcBugs.length - 8)
                 }
             }
         }
@@ -140,21 +140,21 @@ Page {
                     Label {
                         Layout.fillWidth: true
                         font.bold: true
-                        text: "Last software change: " + (backend.lastChange.date || "").slice(0, 16)
+                        text: qsTr("Last software change: %1").arg((backend.lastChange.date || "").slice(0, 16))
                     }
                     Label {
                         Layout.fillWidth: true
                         opacity: 0.7
                         elide: Text.ElideRight
                         text: (backend.lastChange.packages || []).length
-                              ? (backend.lastChange.packages.length + " packages: "
-                                 + backend.lastChange.packages.slice(0, 6).join(", ")
-                                 + (backend.lastChange.packages.length > 6 ? ", …" : ""))
-                              : "Something went wrong after updating? Put the system back as it was before."
+                              ? qsTr("%1 packages: %2").arg(backend.lastChange.packages.length)
+                                .arg(backend.lastChange.packages.slice(0, 6).join(", ")
+                                     + (backend.lastChange.packages.length > 6 ? ", …" : ""))
+                              : qsTr("Something went wrong after updating? Put the system back as it was before.")
                     }
                 }
                 Button {
-                    text: "Undo last update…"
+                    text: qsTr("Undo last update…")
                     enabled: !backend.working
                     onClicked: undoDialog.open()
                 }
@@ -167,24 +167,21 @@ Page {
         anchors.centerIn: parent
         width: Math.min(parent.width - 48, 480)
         modal: true
-        title: "Undo the last update?"
+        title: qsTr("Undo the last update?")
         Label {
             width: parent.width
             wrapMode: Text.WordWrap
-            text: "System files go back to how they were before the update of "
-                  + (backend.lastChange.date || "").slice(0, 16) + ". Your files in your home folder "
-                  + "are not touched, and the current state is saved as a snapshot first.\n\n"
-                  + "Restart your computer afterwards. The next update will offer the same versions "
-                  + "again, so if they caused trouble, wait a few days before updating."
+            text: qsTr("System files go back to how they were before the update of %1. Your files in your home folder are not touched, and the current state is saved as a snapshot first.").arg((backend.lastChange.date || "").slice(0, 16))
+                  + "\n\n" + qsTr("Restart your computer afterwards. The next update will offer the same versions again, so if they caused trouble, wait a few days before updating.")
         }
         footer: DialogButtonBox {
             Button {
-                text: "Undo update"
+                text: qsTr("Undo update")
                 highlighted: true
                 DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole
             }
             Button {
-                text: "Cancel"
+                text: qsTr("Cancel")
                 DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
             }
         }

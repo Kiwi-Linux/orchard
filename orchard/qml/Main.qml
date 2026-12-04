@@ -19,7 +19,7 @@ ApplicationWindow {
         section = sectionName
         search.text = ""
         if (sectionName === "explore") stack.replace(null, explorePage)
-        else if (sectionName === "installed") stack.replace(null, listPage, { listTitle: "Installed", fetch: () => backend.installed() })
+        else if (sectionName === "installed") stack.replace(null, listPage, { listTitle: qsTr("Installed"), fetch: () => backend.installed() })
         else if (sectionName === "updates") stack.replace(null, updatesPage)
         else if (sectionName === "settings") stack.replace(null, settingsPage)
     }
@@ -44,13 +44,13 @@ ApplicationWindow {
                 icon.name: "go-previous"
                 enabled: stack.depth > 1
                 onClicked: stack.pop()
-                ToolTip.text: "Back"; ToolTip.visible: hovered
+                ToolTip.text: qsTr("Back"); ToolTip.visible: hovered
             }
             Item { Layout.fillWidth: true }
             TextField {
                 id: search
                 Layout.preferredWidth: Math.min(480, win.width * 0.45)
-                placeholderText: backend.loaded ? "Search apps in Debian and Flathub" : "Loading the catalog…"
+                placeholderText: backend.loaded ? qsTr("Search apps in Debian and Flathub") : qsTr("Loading the catalog…")
                 enabled: backend.loaded
                 onTextChanged: searchTimer.restart()
                 Timer {
@@ -59,7 +59,7 @@ ApplicationWindow {
                     onTriggered: {
                         if (search.text.trim() === "") { if (win.section === "search") win.go("explore"); return }
                         win.section = "search"
-                        stack.replace(null, listPage, { listTitle: "Results for “" + search.text + "”",
+                        stack.replace(null, listPage, { listTitle: qsTr("Results for “%1”").arg(search.text),
                                                         fetch: () => backend.search(search.text) })
                     }
                 }
@@ -89,11 +89,11 @@ ApplicationWindow {
                     Label { text: "Orchard"; font.pixelSize: 18; font.bold: true }
                 }
                 Item { height: 8 }
-                NavItem { name: "explore"; text: "Explore"; iconName: "compass" }
-                NavItem { name: "installed"; text: "Installed"; iconName: "view-list-details" }
-                NavItem { name: "updates"; text: "Updates"; iconName: "update-none"; badge: backend.updateCount }
+                NavItem { name: "explore"; text: qsTr("Explore"); iconName: "compass" }
+                NavItem { name: "installed"; text: qsTr("Installed"); iconName: "view-list-details" }
+                NavItem { name: "updates"; text: qsTr("Updates"); iconName: "update-none"; badge: backend.updateCount }
                 Item { Layout.fillHeight: true }
-                NavItem { name: "settings"; text: "Settings"; iconName: "configure" }
+                NavItem { name: "settings"; text: qsTr("Settings"); iconName: "configure" }
             }
         }
 
@@ -129,7 +129,7 @@ ApplicationWindow {
                             value: Math.max(0, backend.progress)
                         }
                     }
-                    Label { visible: backend.queue.length > 1; text: (backend.queue.length - 1) + " waiting"; opacity: 0.7 }
+                    Label { visible: backend.queue.length > 1; text: qsTr("%1 waiting").arg(backend.queue.length - 1); opacity: 0.7 }
                 }
             }
         }
