@@ -200,12 +200,13 @@ class Catalog:
     def get(self, key):
         return self.apps.get(norm_id(key))
 
-    def resolve(self, name, prefer=None):
+    def resolve(self, name, prefer=None, plain_debs=True):
         """Find what to install for a user-supplied name.
 
         'apt:pkg' and 'flatpak:id' pick the source. Otherwise an app id or exact name
         is looked up in the catalog, then a plain Debian package of that name.
-        Returns a variant dict or None.
+        Returns a variant dict or None. plain_debs=False skips that last step, which
+        runs apt-cache (slow: keep it off the GUI thread).
         """
         kind = None
         if ":" in name and name.split(":", 1)[0] in ("apt", "deb", "flatpak", "flathub"):
@@ -221,7 +222,7 @@ class Catalog:
                 vs.sort(key=lambda v: v["kind"] != prefer)
             if vs:
                 return vs[0]
-        if kind in (None, "apt") and deb_exists(name):
+        if plain_debs and kind in (None, "apt") and deb_exists(name):
             return {"kind": "apt", "ref": name, "id": name, "name": name, "origin": "debian",
                     "installed": name in self.debs, "summary": ""}
         return None

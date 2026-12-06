@@ -1,3 +1,9 @@
+kiwi-orchard (0.3.4) unstable; urgency=medium
+
+  * catalog.resolve(plain_debs=False) skips the apt-cache lookup.
+
+ -- Kiwi Linux Team <team@kiwi-linux.github.io>  Sun, 06 Dec 2026 13:44:00 +0200
+
 kiwi-orchard (0.3.3) unstable; urgency=medium
 
   * Translated menu entries (name, description and search keywords).
