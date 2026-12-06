@@ -1,3 +1,10 @@
+kiwi-orchard (0.3.5) unstable; urgency=medium
+
+  * Green sidebar, the same as Kinstaller and Kiwi Welcome; search moves
+    to the top of the content area.
+
+ -- Kiwi Linux Team <team@kiwi-linux.github.io>  Sun, 06 Dec 2026 21:09:24 +0200
+
 kiwi-orchard (0.3.4) unstable; urgency=medium
 
   * catalog.resolve(plain_debs=False) skips the apt-cache lookup.
