@@ -108,13 +108,16 @@ def sync_systemd_boot():
                                                       capture_output=True).returncode != 0:
         return                           # GRUB system: kernels live in /boot, which the undo restored
     have = {os.path.basename(d) for d in glob.glob("/usr/lib/modules/*") if os.path.isdir(d + "/kernel")}
+    token = ""                           # the folder kernel-install uses on the EFI partition
+    for path in ("/etc/kernel/entry-token", "/etc/machine-id"):
+        if not token and os.path.exists(path):
+            with open(path) as f:
+                token = f.read().strip()
+    if not token:
+        return
     entries = set()
     for esp in ("/boot/efi", "/efi", "/boot"):
-        try:
-            mid = open("/etc/machine-id").read().strip()
-        except OSError:
-            return
-        entries |= {os.path.basename(d) for d in glob.glob(f"{esp}/{mid}/*") if os.path.isdir(d)}
+        entries |= {os.path.basename(d) for d in glob.glob(f"{esp}/{token}/*") if os.path.isdir(d)}
     for ver in sorted(entries - have):
         emit("log", message=f"removing boot entry for kernel {ver}")
         subprocess.run(["kernel-install", "remove", ver])
@@ -122,7 +125,8 @@ def sync_systemd_boot():
         img = f"/boot/vmlinuz-{ver}"
         if os.path.exists(img):
             emit("log", message=f"adding boot entry for kernel {ver}")
-            subprocess.run(["kernel-install", "add", ver, img])
+            initrd = f"/boot/initrd.img-{ver}"
+            subprocess.run(["kernel-install", "add", ver, img] + ([initrd] if os.path.exists(initrd) else []))
 
 
 def undo(pre, post):

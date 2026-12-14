@@ -1,3 +1,10 @@
+kiwi-orchard (0.3.6) unstable; urgency=medium
+
+  * Undo on systemd-boot: remove the boot entries of kernels that the undo
+    took away.
+
+ -- Kiwi Linux Team <team@kiwi-linux.github.io>  Mon, 14 Dec 2026 20:50:00 +0200
+
 kiwi-orchard (0.3.5) unstable; urgency=medium
 
   * Green sidebar, the same as Kinstaller and Kiwi Welcome; search moves
